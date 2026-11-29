@@ -41,16 +41,18 @@ void leerMPU(float *ax, float *ay, float *az, float *gx, float *gy, float *gz){
     *gz = g.gyro.z;
 }
 
-float estimarPitch(float ax, float ay, float az){
+void estimarPitch(float ax, float ay, float az, float *datosPitch){
     float Pitch = atan2(-ax, sqrt(ay*ay+az*az));
     Pitch = (180*Pitch)/PI;
-    return Pitch;
+    
+    *datosPitch = Pitch;
 }
 
-float estimarRoll(float ay,float az){
+void estimarRoll(float ay,float az, float *datosRoll){
     float roll = atan2(ay, az);
     roll = (180*roll)/PI;
-    return roll;
+
+    *datosRoll = roll;
 }
 
 void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, float anguloX, float anguloY, float anguloX2, float anguloY2, float anguloZ2){
@@ -127,4 +129,16 @@ void medirAngulo(float *anguloX, float *anguloY, float *anguloZ, float gx, float
         lastTimeAngulos = tiempoActual;
     }
 
+}
+
+void iniciarAngulos(float *anguloX, float *anguloY, float *anguloZ){
+    *anguloX = 0;
+    *anguloY = 0;
+    *anguloZ = 0;
+}
+
+void aplicarOffset(float *gx, float *gy, float *gz, float offsetX, float offsetY, float offsetZ){
+    *gx -= offsetX;
+    *gy -= offsetY;
+    *gz -= offsetZ;
 }

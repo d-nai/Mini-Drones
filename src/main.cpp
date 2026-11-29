@@ -12,6 +12,7 @@
 #define pinHelice4 6
 
 DatosMPU datosDron{};
+Objetivos objetivos;
 
 extern calibraciones calibracion;
 
@@ -20,24 +21,24 @@ void setup(){
 
     iniciarMPU();
     iniciarMotores(pinHelice1, pinHelice2, pinHelice3, pinHelice4);
-
+    iniciarAngulos(&datosDron.anguloX, &datosDron.anguloY, &datosDron.anguloZ);
+    iniciarObjetivos(&objetivos.anguloX, &objetivos.anguloY, &objetivos.anguloZ, &objetivos.gx, &objetivos.gy, &objetivos.gz);
+    
     calibracion = calcularOffset();
     Serial.println("Calibrando, NO MOVER");
 
-    datosDron.anguloX = 0;
-    datosDron.anguloY = 0;
-    datosDron.anguloZ = 0;
+    
+
 }
 
 void loop(){
 
     leerMPU(&datosDron.ax, &datosDron.ay, &datosDron.az, &datosDron.gx, &datosDron.gy, &datosDron.gz);
-    datosDron.gx -= calibracion.offsetX;
-    datosDron.gy -= calibracion.offsetY;
-    datosDron.gz -= calibracion.offsetZ;
 
-    datosDron.pitch = estimarPitch(datosDron.ax, datosDron.ay, datosDron.az);
-    datosDron.roll = estimarRoll(datosDron.ay, datosDron.az);
+    aplicarOffset(&datosDron.gx, &datosDron.gy, &datosDron.gz, calibracion.offsetX, calibracion.offsetY, calibracion.offsetZ);
+
+    estimarPitch(datosDron.ax, datosDron.ay, datosDron.az, &datosDron.pitch);
+    estimarRoll(datosDron.ay, datosDron.az, &datosDron.roll);
 
     medirAngulo(&datosDron.anguloX, &datosDron.anguloY, &datosDron.anguloZ, datosDron.gx, datosDron.gy, datosDron.gz);
 
