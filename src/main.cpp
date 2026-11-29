@@ -11,17 +11,28 @@
 #define pinHelice3 5
 #define pinHelice4 6
 
-
+calibraciones calibracion;
 
 void setup(){
     Serial.begin(115200);
 
     iniciarMPU();
     iniciarMotores(pinHelice1, pinHelice2, pinHelice3, pinHelice4);
+
+    calibracion = calcularOffset();
 }
 
 void loop(){
-    leerMPU();
 
-    estimarRotacion();
+    DatosMPU datos = leerMPU();
+    datos.gx -= calibracion.offsetX;
+    datos.gy -= calibracion.offsetY;
+    datos.gz -= calibracion.offsetZ;
+
+    datos.anguloX = estimarRotacionX(datos.ax,datos.az);
+    datos.anguloY = estimarRotacionY(datos.ay,datos.az);
+
+    mostrarDatos(datos.ax,datos.ay,datos.az,datos.gx,datos.gy,datos.gz,datos.anguloX,datos.anguloY);
+
+
 }
