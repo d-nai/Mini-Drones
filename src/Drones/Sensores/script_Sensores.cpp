@@ -28,21 +28,17 @@ void iniciarMPU(){
     }
 }
 
-DatosMPU leerMPU(){
+void leerMPU(float *ax, float *ay, float *az, float *gx, float *gy, float *gz){
     sensors_event_t a, g, temp;
     mpu.getEvent(&a, &g, &temp);
 
-    DatosMPU datos;
+    *ax = a.acceleration.x;
+    *ay = a.acceleration.y;
+    *az = a.acceleration.z;
 
-    datos.ax = a.acceleration.x;
-    datos.ay = a.acceleration.y;
-    datos.az = a.acceleration.z;
-
-    datos.gx = g.gyro.x;
-    datos.gy = g.gyro.y;
-    datos.gz = g.gyro.z;
-
-    return datos;
+    *gx = g.gyro.x;
+    *gy = g.gyro.y;
+    *gz = g.gyro.z;
 }
 
 float estimarPitch(float ax, float ay, float az){
@@ -112,6 +108,7 @@ calibraciones calcularOffset(){
 
     return calibracion;
 }
+
 void medirAngulo(float *anguloX, float *anguloY, float *anguloZ, float gx, float gy, float gz){
     unsigned long tiempoActual = micros();
 
