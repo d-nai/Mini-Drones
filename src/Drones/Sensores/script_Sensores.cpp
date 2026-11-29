@@ -9,9 +9,13 @@
 
 #define MUESTRAS 1000
 
+
 long int lastTime = 0;
+unsigned long int lastTimeAngulos = 0;
 
 Adafruit_MPU6050 mpu;
+
+calibraciones calibracion;
 
 void iniciarMPU(){
     Wire.begin(SDA_PIN,SCL_PIN);
@@ -41,20 +45,20 @@ DatosMPU leerMPU(){
     return datos;
 }
 
-float estimarRotacionX(float ax,float az){
-    float anguloX = atan2(ax, az);
-    anguloX = (180*anguloX)/PI;
-    return anguloX;
+float estimarPitch(float ax, float ay, float az){
+    float Pitch = atan2(-ax, sqrt(ay*ay+az*az));
+    Pitch = (180*Pitch)/PI;
+    return Pitch;
 }
 
-float estimarRotacionY(float ay,float az){
-    float anguloY = atan2(ay, az);
-    anguloY = (180*anguloY)/PI;
-    return anguloY;
+float estimarRoll(float ay,float az){
+    float roll = atan2(ay, az);
+    roll = (180*roll)/PI;
+    return roll;
 }
 
-void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, float anguloX, float anguloY){
-    if (millis() - lastTime >= 500){
+void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, float anguloX, float anguloY, float anguloX2, float anguloY2, float anguloZ2){
+    if (millis() - lastTime >= 100){
         Serial.print("Acceleration X: ");
         Serial.print(ax);
         Serial.print(", Y: ");
@@ -71,17 +75,22 @@ void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, fl
         Serial.print(gz);
         Serial.println(" rad/s");
 
-        Serial.print("ROTACION X: ");
+        Serial.print("Pitch: ");
         Serial.print(anguloX);
-        Serial.print("; Y: ");
+        Serial.print("; Roll: ");
         Serial.println(anguloY);
+
+        Serial.print("Angulo X: ");
+        Serial.print(anguloX2);
+        Serial.print("; Y: ");
+        Serial.print(anguloY2);
+        Serial.print("; Z: ");
+        Serial.println(anguloZ2);
         lastTime = millis();
     }
 }
 
 calibraciones calcularOffset(){
-    calibraciones calibracion;
-
     sensors_event_t a, g, temp;
     
 
@@ -102,4 +111,23 @@ calibraciones calcularOffset(){
     calibracion.offsetZ = sumaz/MUESTRAS;
 
     return calibracion;
+}
+void medirAngulo(float *anguloX, float *anguloY, float *anguloZ, float gx, float gy, float gz){
+    unsigned long tiempoActual = micros();
+
+    float deltaT = (tiempoActual - lastTimeAngulos) / 1000000.0f;
+
+    if (tiempoActual - lastTimeAngulos >= 4000){
+
+        calibracion.deltaAnguloX = gx * deltaT;
+        calibracion.deltaAnguloY = gy * deltaT;
+        calibracion.deltaAnguloZ = gz * deltaT;
+
+        *anguloX += calibracion.deltaAnguloX * 180.0f / PI;
+        *anguloY += calibracion.deltaAnguloY * 180.0f / PI;
+        *anguloZ += calibracion.deltaAnguloZ * 180.0f / PI;
+
+        lastTimeAngulos = tiempoActual;
+    }
+
 }
