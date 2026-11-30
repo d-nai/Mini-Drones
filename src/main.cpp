@@ -29,6 +29,7 @@ void setup(){
     
     Serial.println("Calibrando, NO MOVER");
     calibracion = calcularOffset();
+    Serial.println("Calibracion terminada");
     
 }
 

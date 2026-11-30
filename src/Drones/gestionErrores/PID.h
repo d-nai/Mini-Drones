@@ -26,4 +26,6 @@ void cambiarObjetivo(Movimientos movimientos, float *pitch, float *roll, float *
 
 Errores medirError(float pitch, float roll, float yaw, float gx, float gy, float gz, Objetivos objetivos);
 
+
+
 #endif
