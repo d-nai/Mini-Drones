@@ -1,18 +1,21 @@
 /* Código principal */
 #include "Drones/Comunicacion/comunicaciones.h"
-#include "Drones/GestionErrores/errores.h"
+#include "Drones/GestionErrores/PID.h"
 #include "Drones/Motores/motores.h"
 #include "Drones/Sensores/sensores.h"
 #include <Arduino.h>
 #include <Wire.h>
 
-#define pinHelice1 3
-#define pinHelice2 4
-#define pinHelice3 5
-#define pinHelice4 6
+#define pinHelice1 3 //     H1           H2
+#define pinHelice2 4 //        \       /
+//                        <---  cuerpo
+#define pinHelice3 5 //        /       \                     //
+#define pinHelice4 6 //     H3           H4 
 
 DatosMPU datosDron{};
 Objetivos objetivos;
+Movimientos movimientos;
+Errores errores;
 
 extern calibraciones calibracion;
 
@@ -22,27 +25,23 @@ void setup(){
     iniciarMPU();
     iniciarMotores(pinHelice1, pinHelice2, pinHelice3, pinHelice4);
     iniciarAngulos(&datosDron.anguloX, &datosDron.anguloY, &datosDron.anguloZ);
-    iniciarObjetivos(&objetivos.anguloX, &objetivos.anguloY, &objetivos.anguloZ, &objetivos.gx, &objetivos.gy, &objetivos.gz);
+    iniciarObjetivos(&objetivos.pitch, &objetivos.roll, &objetivos.yaw, &objetivos.gx, &objetivos.gy, &objetivos.gz);
     
-    calibracion = calcularOffset();
     Serial.println("Calibrando, NO MOVER");
-
+    calibracion = calcularOffset();
     
-
 }
 
 void loop(){
-
     leerMPU(&datosDron.ax, &datosDron.ay, &datosDron.az, &datosDron.gx, &datosDron.gy, &datosDron.gz);
 
     aplicarOffset(&datosDron.gx, &datosDron.gy, &datosDron.gz, calibracion.offsetX, calibracion.offsetY, calibracion.offsetZ);
 
-    estimarPitch(datosDron.ax, datosDron.ay, datosDron.az, &datosDron.pitch);
-    estimarRoll(datosDron.ay, datosDron.az, &datosDron.roll);
+    medirAngulo(&datosDron.pitch, &datosDron.roll, &datosDron.yaw, datosDron.gx, datosDron.gy, datosDron.gz);
 
-    medirAngulo(&datosDron.anguloX, &datosDron.anguloY, &datosDron.anguloZ, datosDron.gx, datosDron.gy, datosDron.gz);
+    cambiarObjetivo(movimientos, &objetivos.pitch, &objetivos.roll, &objetivos.gz);
 
-    mostrarDatos(datosDron.ax, datosDron.ay, datosDron.az, datosDron.gx, datosDron.gy, datosDron.gz, datosDron.pitch, datosDron.roll, datosDron.anguloX, datosDron.anguloY, datosDron.anguloZ);
+    errores = medirError(datosDron.pitch, datosDron.roll, datosDron.yaw, datosDron.gx, datosDron.gy, datosDron.gz, objetivos);
 
-
+    mostrarDatos(datosDron.ax, datosDron.ay, datosDron.az, datosDron.gx, datosDron.gy, datosDron.gz, datosDron.pitch, datosDron.roll, datosDron.yaw);
 }

@@ -55,7 +55,7 @@ void estimarRoll(float ay,float az, float *datosRoll){
     *datosRoll = roll;
 }
 
-void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, float anguloX, float anguloY, float anguloX2, float anguloY2, float anguloZ2){
+void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, float anguloX2, float anguloY2, float anguloZ2){
     if (millis() - lastTime >= 100){
         Serial.print("Acceleration X: ");
         Serial.print(ax);
@@ -74,15 +74,10 @@ void mostrarDatos(float ax, float ay, float az, float gx, float gy, float gz, fl
         Serial.println(" rad/s");
 
         Serial.print("Pitch: ");
-        Serial.print(anguloX);
-        Serial.print("; Roll: ");
-        Serial.println(anguloY);
-
-        Serial.print("Angulo X: ");
         Serial.print(anguloX2);
-        Serial.print("; Y: ");
+        Serial.print("; Roll: ");
         Serial.print(anguloY2);
-        Serial.print("; Z: ");
+        Serial.print("; Yaw: ");
         Serial.println(anguloZ2);
         lastTime = millis();
     }
