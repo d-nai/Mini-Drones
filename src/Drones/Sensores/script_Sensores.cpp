@@ -106,7 +106,7 @@ calibraciones calcularOffset(){
     return calibracion;
 }
 
-void medirAngulo(float *anguloX, float *anguloY, float *anguloZ, float gx, float gy, float gz){
+void estimarRotacion(float *anguloX, float *anguloY, float *anguloZ, float gx, float gy, float gz){
     unsigned long tiempoActual = micros();
 
     float deltaT = (tiempoActual - lastTimeAngulos) / 1000000.0f;

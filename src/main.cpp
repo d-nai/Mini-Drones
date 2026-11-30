@@ -38,7 +38,7 @@ void loop(){
 
     aplicarOffset(&datosDron.gx, &datosDron.gy, &datosDron.gz, calibracion.offsetX, calibracion.offsetY, calibracion.offsetZ);
 
-    medirAngulo(&datosDron.pitch, &datosDron.roll, &datosDron.yaw, datosDron.gx, datosDron.gy, datosDron.gz);
+    estimarRotacion(&datosDron.pitch, &datosDron.roll, &datosDron.yaw, datosDron.gx, datosDron.gy, datosDron.gz);
 
     cambiarObjetivo(movimientos, &objetivos.pitch, &objetivos.roll, &objetivos.gz);
 
